@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعيون غيثة كتكوتي 😊💗</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe6f0, #ffccdd);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    overflow-x: hidden;
+    text-align: center;
+  }
+
+  h1 {
+    margin-top: 30px;
+    font-size: 28px;
+    color: #ff3366;
+    text-shadow: 0 0 10px #ff6699, 0 0 20px #ff99aa;
+    animation: shine 2s infinite alternate;
+  }
+
+  @keyframes shine {
+    0% { text-shadow: 0 0 5px #ff6699, 0 0 10px #ff99aa; }
+    100% { text-shadow: 0 0 20px #ff6699, 0 0 40px #ff99aa; }
+  }
+
+  #puzzle-container {
+    display: grid;
+    grid-template-columns: repeat(4, 100px);
+    grid-template-rows: repeat(4, 100px);
+    gap: 2px;
+    margin: 20px 0;
+  }
+
+  .piece {
+    width: 100px;
+    height: 100px;
+    background-size: 400px 400px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  #message {
+    margin-top: 20px;
+    font-size: 22px;
+    color: #ff3366;
+    display: none;
+    animation: bounce 1s infinite alternate;
+  }
+
+  @keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-10px); }
+  }
+
+  #final-text {
+    margin-top: 15px;
+    font-size: 20px;
+    color: #ff66aa;
+    display: none;
+  }
+
+  #next-stage {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background-color: #ff6699;
+    color: #fff;
+    border: none;
+    border-radius: 15px;
+    font-size: 16px;
+    cursor: pointer;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>لعيون غيثة كتكوتي 😊💗</h1>
+<div id="puzzle-container"></div>
+<div id="message"></div>
+<div id="final-text"></div>
+<button id="next-stage">التالي ➡️</button>
+
+<script>
+const stages = [
+  "photo1.jpg",
+  "photo2.jpg",
+  "photo3.jpg",
+  "photo4.jpg",
+  "photo5.jpg"
+];
+
+let currentStage = 0;
+let emptyPos = {x:3, y:3};
+let pieces = [];
+
+const container = document.getElementById("puzzle-container");
+const message = document.getElementById("message");
+const finalText = document.getElementById("final-text");
+const nextBtn = document.getElementById("next-stage");
+
+function shuffleArray(array){
+  for(let i=array.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function loadStage(){
+  container.innerHTML = "";
+  pieces = [];
+  message.style.display="none";
+  finalText.style.display="none";
+  nextBtn.style.display="none";
+
+  const img = stages[currentStage];
+  let idx = 0;
+
+  for(let y=0;y<4;y++){
+    for(let x=0;x<4;x++){
+      const div = document.createElement("div");
+      div.classList.add("piece");
+      div.dataset.x = x;
+      div.dataset.y = y;
+      div.dataset.correctX = x;
+      div.dataset.correctY = y;
+
+      if(!(x===3 && y===3)){
+        div.style.backgroundImage = `url(${img})`;
+        div.style.backgroundPosition = `-${x*100}px -${y*100}px`;
+      } else {
+        div.style.background = "#fff";
+        div.dataset.empty = "true";
+      }
+
+      container.appendChild(div);
+      pieces.push(div);
+    }
+  }
+
+  // shuffle positions except empty
+  const positions = pieces.filter(p=>!p.dataset.empty);
+  const coords = positions.map(p=>({x:p.dataset.x, y:p.dataset.y}));
+  shuffleArray(coords);
+  positions.forEach((p,i)=>{
+    p.dataset.x = coords[i].x;
+    p.dataset.y = coords[i].y;
+    p.style.transform = `translate(${coords[i].x*100}px, ${coords[i].y*100}px)`;
+  });
+}
+
+function swap(piece){
+  const px = parseInt(piece.dataset.x);
+  const py = parseInt(piece.dataset.y);
+  const ex = emptyPos.x;
+  const ey = emptyPos.y;
+
+  const dx = Math.abs(px - ex);
+  const dy = Math.abs(py - ey);
+
+  if((dx+dy)===1){
+    piece.dataset.x = ex;
+    piece.dataset.y = ey;
+    piece.style.transform = `translate(${ex*100}px, ${ey*100}px)`;
+    emptyPos.x = px;
+    emptyPos.y = py;
+
+    checkComplete();
+  }
+}
+
+function checkComplete(){
+  let complete = true;
+  for(const p of pieces){
+    if(p.dataset.x != p.dataset.correctX || p.dataset.y != p.dataset.correctY){
+      complete = false;
+      break;
+    }
+  }
+  if(complete){
+    message.style.display="block";
+    message.innerText = "bravo bntiii 🥳✨";
+    finalText.style.display="block";
+    finalText.innerHTML = "اذا عجباتك نكملك بزاف تصاور عويناتي 💗🫂<br>I love uuuuuuuuuuuuuuu 💋";
+    nextBtn.style.display="inline-block";
+  }
+}
+
+// attach click
+container.addEventListener("click",(e)=>{
+  if(e.target.classList.contains("piece")){
+    swap(e.target);
+  }
+});
+
+nextBtn.onclick = () => {
+  currentStage++;
+  if(currentStage>=stages.length){
+    container.innerHTML = "<h2>🎉 جميع المراحل انتهت!</h2>";
+    message.style.display="none";
+    finalText.style.display="none";
+    nextBtn.style.display="none";
+  } else {
+    emptyPos = {x:3, y:3};
+    loadStage();
+  }
+}
+
+loadStage();
+</script>
+
+</body>
+</html>
